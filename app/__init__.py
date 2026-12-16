@@ -1,0 +1,1 @@
+"""SlotSafe application package."""

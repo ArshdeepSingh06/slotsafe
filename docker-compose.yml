@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: slotsafe-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-slotsafe}
+      MYSQL_USER: ${MYSQL_USER:-slotsafe}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-slotsafe_password}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - slotsafe_mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  slotsafe_mysql_data:
